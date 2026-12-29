@@ -1,0 +1,90 @@
+namespace alquimia
+
+// Retornos de analisar_obra:
+// 0 = Inerte / Vazio
+// 1 = Instavel (risco de colapso / explosao)
+// 2 = Nigredo (Putrefacao — baixa temp, dominio do Sal)
+// 3 = Albedo (Alvejadura — equilibrio Mercurio + Sal, temp media)
+// 4 = Citrinitas (Amarelecimento — despertar do Enxofre, alta temp)
+// 5 = Rubedo (Pedra Filosofal — exige mask == 7 e sintonia 33/33/34 @ 777)
+// 6 = Amalgama Comum (estavel, mas nao avanca a Grande Obra)
+// 7 = Rubedo Bloqueada (formula certa, mas faltam estagios no grimorio)
+@export("analisar_obra")
+pub fn analisar_obra(enxofre: u32, mercurio: u32, sal: u32, temp: u32, mask: u32) -> u32 {
+    let soma = enxofre + mercurio + sal
+    if soma == 0 {
+        return 0
+    }
+    if temp > 980 && enxofre > 65 {
+        return 1
+    }
+    if enxofre == 33 && mercurio == 33 && sal == 34 && temp == 777 {
+        if (mask & 7) == 7 {
+            return 5
+        }
+        return 7
+    }
+    // Nigredo: frio, pesado em Sal, pouco Enxofre
+    if sal >= 50 && enxofre <= 25 && temp <= 320 {
+        return 2
+    }
+    // Albedo: equilibrio Mercurio e Sal, fogo brando
+    if mercurio >= 35 && sal >= 35 && enxofre <= 30 && temp >= 350 && temp <= 600 {
+        return 3
+    }
+    // Citrinitas: Enxofre dominante, fogo alto mas controlado
+    if enxofre >= 50 && temp >= 650 && temp <= 900 {
+        return 4
+    }
+    6
+}
+
+@export("calcular_pureza")
+pub fn calcular_pureza(enxofre: u32, mercurio: u32, sal: u32) -> u32 {
+    let soma = enxofre + mercurio + sal
+    if soma > 100 {
+        let excesso = soma - 100
+        if excesso >= 100 { 0 } else { 100 - excesso }
+    } else {
+        soma
+    }
+}
+
+@export("calcular_simetria")
+pub fn calcular_simetria(enxofre: u32, sal: u32) -> u32 {
+    3 + ((enxofre + sal) % 6)
+}
+
+@export("novo_mask")
+pub fn novo_mask(mask_atual: u32, codigo_obra: u32) -> u32 {
+    if codigo_obra == 2 {
+        return mask_atual | 1
+    }
+    if codigo_obra == 3 {
+        return mask_atual | 2
+    }
+    if codigo_obra == 4 {
+        return mask_atual | 4
+    }
+    if codigo_obra == 5 {
+        return mask_atual | 8
+    }
+    mask_atual
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("Motor Magnum Opus pronto para WASM!\n")?
+}
+
+test "fluxo magnum opus" {
+    // Nigredo
+    assert analisar_obra(10, 20, 60, 200, 0) == 2
+    // Albedo
+    assert analisar_obra(15, 45, 40, 480, 1) == 3
+    // Citrinitas
+    assert analisar_obra(60, 20, 20, 750, 3) == 4
+    // Rubedo bloqueada sem grimorio completo
+    assert analisar_obra(33, 33, 34, 777, 3) == 7
+    // Rubedo liberada com mask == 7
+    assert analisar_obra(33, 33, 34, 777, 7) == 5
+}

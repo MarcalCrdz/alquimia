@@ -1,0 +1,8 @@
+Package {
+    name: "alquimia"
+    version: "0.1.0"
+    entry: "alquimia.main"
+    ffi: Ffi {
+        symbols: ["analisar_obra", "calcular_pureza", "calcular_simetria", "novo_mask"]
+    }
+}

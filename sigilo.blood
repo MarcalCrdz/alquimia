@@ -1,0 +1,79 @@
+namespace alquimia
+
+// Retornos de analisar_sigilo:
+// 0 = Inerte / Vazio
+// 1 = Instavel (risco de colapso / explosao)
+// 2 = Nigredo        (exige pedra 1: Sal Calcinado)
+// 3 = Albedo         (exige pedra 2: Mercurio Fixo)
+// 4 = Citrinitas     (exige pedra 3: Enxofre Solar)
+// 5 = Rubedo         (exige mask == 7, pedra 3 no centro e sintonia 33/33/34 @ 777)
+// 6 = Amalgama Comum (estavel, mas nao avanca a Grande Obra)
+// 7 = Rubedo Bloqueada (formula certa, mas falta obra no grimorio ou pedra errada)
+// 8 = Pedra Ausente/Incompativel (formula certa, mas olho central sem a pedra exigida)
+pub fn analisar_sigilo(enxofre: u32, mercurio: u32, sal: u32, temp: u32, mask: u32, pedra: u32) -> u32 {
+    let soma = enxofre + mercurio + sal
+    if soma == 0 {
+        return 0
+    }
+    if temp > 980 && enxofre > 65 {
+        return 1
+    }
+    if enxofre == 33 && mercurio == 33 && sal == 34 && temp == 777 {
+        if (mask & 7) == 7 && pedra == 3 {
+            return 5
+        }
+        return 7
+    }
+    // Nigredo
+    if sal >= 50 && enxofre <= 25 && temp <= 320 {
+        if pedra == 1 {
+            return 2
+        }
+        return 8
+    }
+    // Albedo
+    if mercurio >= 35 && sal >= 35 && enxofre <= 30 && temp >= 350 && temp <= 600 {
+        if pedra == 2 {
+            return 3
+        }
+        return 8
+    }
+    // Citrinitas
+    if enxofre >= 50 && temp >= 650 && temp <= 900 {
+        if pedra == 3 {
+            return 4
+        }
+        return 8
+    }
+    6
+}
+
+pub fn pureza_formula(enxofre: u32, mercurio: u32, sal: u32) -> u32 {
+    let soma = enxofre + mercurio + sal
+    if soma > 100 {
+        let excesso = soma - 100
+        if excesso >= 100 { 0 } else { 100 - excesso }
+    } else {
+        soma
+    }
+}
+
+pub fn simetria_formula(enxofre: u32, sal: u32) -> u32 {
+    3 + ((enxofre + sal) % 6)
+}
+
+pub fn atualizar_mask(mask_atual: u32, codigo_obra: u32) -> u32 {
+    if codigo_obra == 2 {
+        return mask_atual | 1
+    }
+    if codigo_obra == 3 {
+        return mask_atual | 2
+    }
+    if codigo_obra == 4 {
+        return mask_atual | 4
+    }
+    if codigo_obra == 5 {
+        return mask_atual | 8
+    }
+    mask_atual
+}

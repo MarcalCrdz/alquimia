@@ -1,0 +1,35 @@
+namespace alquimia
+
+// Reagentes brutos (IDs usados pelo front-end):
+// 1 = Sal Bruto
+// 2 = Cinza de Osso
+// 3 = Mercurio Cru
+// 4 = Enxofre Cru
+
+// Pedras / Essencias resultantes:
+// 0 = Nada / Falha
+// 1 = Sal Calcinado      (Sal Bruto + Cinza de Osso, temp 100..=320)
+// 2 = Mercurio Fixo      (Mercurio Cru + Sal Bruto, temp 350..=600)
+// 3 = Enxofre Solar      (Enxofre Cru + Cinza de Osso, temp 650..=900)
+// 4 = Caput Mortuum      (escoria preta quando o fogo passa do limite)
+pub fn destilar_reagentes(a: u32, b: u32, temp: u32) -> u32 {
+    if temp > 980 {
+        return 4
+    }
+    let tem_sal = a == 1 || b == 1
+    let tem_cinza = a == 2 || b == 2
+    let tem_merc = a == 3 || b == 3
+    let tem_enx = a == 4 || b == 4
+
+    // Ordem dos reagentes nao importa (a+b ou b+a)
+    if tem_sal && tem_cinza && temp >= 100 && temp <= 320 {
+        return 1
+    }
+    if tem_merc && tem_sal && temp >= 350 && temp <= 600 {
+        return 2
+    }
+    if tem_enx && tem_cinza && temp >= 650 && temp <= 900 {
+        return 3
+    }
+    0
+}
